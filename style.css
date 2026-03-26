@@ -1,0 +1,784 @@
+/* =============== RESET & BASE =============== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    background-color: #000;
+    overflow-x: hidden;
+    color: #fff;
+}
+
+/* Total scroll height */
+.scroll-area {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 2000vh;
+    z-index: 1;
+}
+
+/* =============== VIEWPORT WRAPPERS =============== */
+.viewport-wrapper {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: #000;
+}
+
+#section-gallery {
+    z-index: 3;
+    overflow: visible;
+}
+
+#section-frida {
+    z-index: 2;
+    opacity: 0;
+}
+
+/* =============== SECCIÓN 1: GALERÍA =============== */
+
+/* El fondo cubre siempre todo el viewport — no escala */
+.bg-layer {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image: url('INICIO.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: -1;
+    will-change: opacity;
+}
+
+#sound-btn {
+    pointer-events: auto;
+}
+
+/*
+    SISTEMA DE ESCALA 1440 × 900
+    El canvas tiene dimensiones fijas del PSD.
+    scaleLayout() en JS lo encoge/agranda para llenar la pantalla.
+    transform-origin: top left es obligatorio para que el cálculo sea correcto.
+*/
+.main-layout {
+    position: absolute;
+    top: 0; left: 0;
+    width: 1440px;
+    height: 900px;
+    transform-origin: top left;
+    z-index: 5;
+    pointer-events: none;
+    overflow: visible;
+}
+
+/* ─────────────────────────────────────────────────────────
+   PULSO — PSD: x:528 y:42 w:382 h:131
+   Subtítulo está DENTRO del title-group en el HTML,
+   así que sus coordenadas son relativas al grupo:
+     subtítulo canvas: x:596 y:184
+     relativo a grupo: x = 596-528 = 68   y = 184-42 = 142
+   ───────────────────────────────────────────────────────── */
+.title-group {
+    position: absolute;
+    left: 528px;
+    top: 55px;
+    width: 382px;
+    z-index: 20;
+    will-change: opacity, transform;
+}
+
+.main-title {
+    font-family: 'Impact', sans-serif;
+    font-weight: normal;
+    font-size: 131px;
+    color: #ffffff;
+    letter-spacing: 2px;
+    margin: 0;
+    line-height: 1;
+    text-align: center;
+}
+
+/* Relativo al title-group: x=68 y=142 */
+.sub-title {
+    position: absolute;
+    left: 68px;
+    top: 142px;
+    width: 249px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    color: #ffffff;
+    letter-spacing: 3px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* ─────────────────────────────────────────────────────────
+   CUADROS — coordenadas absolutas del canvas
+   frida:    x:528 y:170 w:385 h:560
+   remedios: x:120 y:249 w:310 h:400
+   picasso:  x:1011 y:248 w:306 h:401
+   ───────────────────────────────────────────────────────── */
+.frames-wrapper {
+    position: absolute;
+    top: 0; left: 0;
+    width: 1440px;
+    height: 900px;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.art-layer {
+    position: absolute;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 20px 35px rgba(0,0,0,0.9));
+    object-fit: contain;
+}
+
+.frame-center {
+    left: 528px;
+    top: 170px;
+    width: 385px;
+    height: 560px;
+    z-index: 10;
+}
+
+.frame-left {
+    left: 120px;
+    top: 249px;
+    width: 310px;
+    height: 400px;
+    z-index: 5;
+}
+
+.frame-right {
+    left: 1011px;
+    top: 248px;
+    width: 306px;
+    height: 401px;
+    z-index: 5;
+}
+
+/* ─────────────────────────────────────────────────────────
+   Desplázate para iniciar — PSD: x:608 y:836 w:223 h:21
+   ───────────────────────────────────────────────────────── */
+.instruction {
+    position: absolute;
+    left: 608px;
+    top: 836px;
+    width: 223px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 200;
+    font-size: 14px;
+    color: #ffffff;
+    letter-spacing: 3px;
+    opacity: 0.5;
+    white-space: nowrap;
+    text-align: center;
+    will-change: opacity, transform;
+}
+
+/* ─────────────────────────────────────────────────────────
+   Botón sonido — PSD: x:181 y:784 w:54 h:54
+   ───────────────────────────────────────────────────────── */
+.glass-btn {
+    position: fixed;
+    z-index: 9999;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    z-index: 20;
+    outline: none;
+    pointer-events: auto;
+}
+
+.glass-btn:hover {
+    background: rgba(0, 0, 0, 0.6);
+    transform: scale(1.05);
+}
+
+#sound-icon {
+    width: 22px; height: 22px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    opacity: 0.9;
+}
+
+
+/* =============== SECCIÓN 2: INTERIOR DE FRIDA =============== */
+
+.frida-bg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image: url('fridas.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 1;
+}
+
+.frida-overlay {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.veins-svg {
+    position: absolute;
+    left: 27%;
+    top: 29%;
+    width: 48%;
+    height: 40.9%;
+}
+
+.heart {
+    position: absolute;
+    z-index: 10;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.heart-left {
+    left: 38.6%;
+    top: 39%;
+    width: 5%;
+}
+
+.heart-right {
+    width: 7%;
+    top: 36%;
+    right: 33%;
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15%       { transform: scale(1.15); }
+    30%       { transform: scale(1); }
+    45%       { transform: scale(1.1); }
+    60%       { transform: scale(1); }
+}
+
+.heart.beating {
+    animation: heartbeat 1.2s ease-in-out infinite;
+}
+
+/* =============== BLUR OVERLAY + FRASES =============== */
+
+#frida-blur-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 15;
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+}
+
+#frida-frases {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.frida-frase {
+    position: absolute;
+    font-family: 'Impact', sans-serif;
+    font-weight: 200;
+    white-space: nowrap;
+    width: auto;
+    font-size: clamp(28px, 3.5vw, 52px);
+    color: #ffffff;
+    letter-spacing: 4px;
+    text-align: center;
+    opacity: 0;
+    width: 65%;
+    line-height: 1.6;
+    text-shadow: 0 2px 30px rgba(0,0,0,0.5);
+    will-change: opacity, transform;
+}
+
+/* Pulso de pantalla */
+@keyframes screenPulse {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.025); }
+    60%  { transform: scale(0.995); }
+    100% { transform: scale(1); }
+}
+
+.pulse-once {
+    animation: screenPulse 0.6s ease-out forwards;
+}
+/* =============== SECCIÓN 3: EL OJO =============== */
+
+#section-picasso {
+    z-index: 1;
+    opacity: 0;
+}
+
+.picasso-bg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image: url('picassohuevo.jpg');
+    background-size: cover;
+    background-position: center;
+    z-index: 1;
+}
+
+/* Sombrilla — posición relativa al fondo original 1920x898
+   En el original estaba aprox left:30% top:5% w:22%       */
+#picasso-sombrilla {
+    position: absolute;
+    left: 42%;
+    top: 12%;
+    width: 30%;
+    z-index: 5;
+    transform-origin: bottom center;
+    will-change: transform, opacity;
+    pointer-events: none;
+}
+
+/* Iris — el ojo del huevo está a ~68% x, ~34% y
+   El iris es 90x90px, lo posicionamos centrado en el ojo */
+#picasso-iris {
+    position: absolute;
+    left: calc(67% - 4vw);
+    top: calc(47% - 4vw);
+    width: 5vw;
+    height: 5vw;
+    z-index: 6;
+    border-radius: 50%;
+    pointer-events: none;
+    will-change: transform;
+    transition: transform 0.08s ease-out;
+}
+
+/* Canvas de partículas de polvo */
+#dust-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 4;
+    pointer-events: none;
+}
+
+/* Viñeta */
+#picasso-vignette {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: radial-gradient(ellipse at center, transparent 75%, rgba(0,0,0,0.97) 100%);
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+}
+
+/* Lágrima */
+#picasso-tear {
+    position: absolute;
+    left: 50%;
+    top: -6%;
+    transform: translateX(-50%);
+    width: 18px;
+    height: 28px;
+    background: rgba(255, 230, 100, 0.85);
+    border-radius: 50% 50% 60% 60%;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 0 18px 6px rgba(255, 220, 80, 0.4);
+    will-change: opacity, top;
+}
+
+/* Frases */
+#picasso-frases {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 25;
+    pointer-events: none;
+}
+
+.picasso-frase {
+    position: absolute;
+    font-family: 'Impact', sans-serif;
+    font-weight: normal;
+    white-space: nowrap;
+    font-size: clamp(24px, 3vw, 48px);
+    color: #ffffff;
+    letter-spacing: 4px;
+    text-align: center;
+    opacity: 0;
+    text-shadow: 0 2px 30px rgba(0,0,0,0.8);
+    will-change: opacity, transform;
+}
+/* =============== SECCIÓN 4: REMEDIOS VARO =============== */
+
+#section-remedios {
+    z-index: 1;
+    opacity: 0;
+    overflow: visible;
+    background-color: transparent !important;
+}
+/* Fondo del arco/ventana — tapa la luna al pasar */
+#remedios-fondoluna {
+    position: absolute;
+    right: 4%;
+    top: 6%;
+    width: 11.3%;
+    height: auto;
+    z-index: 6;
+    pointer-events: none;
+}
+/* Luna — empieza fuera de pantalla izquierda */
+#remedios-luna {
+    position: absolute;
+    right: 8%;
+    left: -15%;
+    top: 18%;
+    width: 4%;
+    z-index: 7;
+    pointer-events: none;
+    will-change: transform;
+}
+
+#remedios-bg-img {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 8;  /* ← al frente de todo */
+    pointer-events: none;
+    mix-blend-mode: normal;
+    isolation: isolate;
+}
+
+
+
+/* Pájaro que aletea junto a la luna */
+#remedios-pajaro-luna {
+    position: absolute;
+    left: 87%;
+    top: 30%;
+    width: 5%;
+    z-index: 8;
+    pointer-events: none;
+     animation: saltito 1.5s ease-in-out infinite;  /* ← agrega esto */
+}
+#rem-pajaro-body {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+}
+
+#rem-ala-izq {
+    position: absolute;
+    margin-top: 43%;    /* ← ajusta vertical */
+    left: -201%;   /* ← ajusta horizontal */
+    width: 200%;  /* ← más grande que el contenedor */
+    transform-origin: right center;
+    animation: aleteo-izq 0.4s ease-in-out infinite alternate;
+}
+
+#rem-ala-der {
+    position: absolute;
+    margin-top: -29%;
+    right: -139%;
+    width: 200%;
+    transform-origin: left center;
+    animation: aleteo-der 0.4s ease-in-out infinite alternate;
+}
+
+/* Cabeza */
+#remedios-cabeza {
+    position: absolute;
+    left: 49%;
+    top: 10%;
+    width: 7%;
+    z-index: 8;
+    transform-origin: bottom center;
+    pointer-events: none;
+    animation: cabeceo 3s ease-in-out infinite;
+}
+
+#remedios-pajaro-suelo {
+    position: absolute;
+    left: 58%;
+    top: 68%;
+    width: 7%;
+    z-index: 8;
+    pointer-events: none;
+    animation: saltito 1.8s ease-in-out infinite;
+}
+
+#rem-pajaro1-body {
+    position: absolute;
+    top: 160px;
+    left: 284px; ;    
+    width: 100%;
+}
+
+#rem-ala1-izq {
+    position: absolute;
+    margin-top: 135%;       /* ← ajusta vertical */
+    left: 182%;    /* ← ajusta horizontal */
+    width: 100%;   /* ← tamaño */
+    transform-origin: right center;
+    animation: aleteo-suelo-izq 0.5s ease-in-out infinite alternate;
+}
+
+#rem-ala1-der {
+    position: absolute;
+    margin-top: 85%;
+    right: -279%;
+    width: 100%;
+    transform-origin: left center;
+    animation: aleteo-suelo-der 0.5s ease-in-out infinite alternate;
+}
+
+/* Frases */
+#remedios-frases {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.remedios-frase {
+    position: absolute;
+    font-family: 'Impact', sans-serif;
+    font-size: clamp(24px, 3vw, 48px);
+    color: #ffffff;
+    letter-spacing: 4px;
+    text-align: center;
+    opacity: 0;
+    width: 70%;
+    text-shadow: 0 2px 30px rgba(0,0,0,0.8);
+    will-change: opacity, transform;
+}
+
+/* Animaciones CSS continuas */
+@keyframes cabeceo {
+    0%, 100% { transform: rotate(-4deg); }
+    50%       { transform: rotate(4deg); }
+}
+@keyframes aleteo-suelo-izq {
+    from { transform: rotate(-0deg); }
+    to   { transform: rotate(-15deg); }
+}
+
+@keyframes aleteo-suelo-der {
+    from { transform: rotate(-4deg); }
+    to   { transform: rotate(-25deg); }
+}
+@keyframes saltito {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-8px); }
+}
+
+@keyframes aleteo-izq {
+    from { transform: rotate(67deg); }
+    to   { transform: rotate(103deg); }
+}
+
+@keyframes aleteo-der {
+    from { transform: rotate(7deg); }
+    to   { transform: rotate(-27deg); }
+}
+
+/* =============== INTRO + TÍTULOS DE TRANSICIÓN =============== */
+
+#section-intro {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: #000;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+#intro-contenido {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+}
+
+#intro-frase {
+    font-family: 'Impact', sans-serif;
+    font-weight: 200;
+    font-size: clamp(18px, 2.2vw, 34px);
+    color: #fff;
+    letter-spacing: 6px;
+    text-align: center;
+    opacity: 0;
+    text-transform: uppercase;
+    will-change: opacity, transform;
+}
+
+#intro-barra-bg {
+    width: 200px;
+    height: 5px;
+    background: rgba(255,255,255,0.15);
+}
+
+#intro-barra {
+    height: 100%;
+    width: 0%;
+    background: #fff;
+}
+#intro-contador {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 200;
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 3px;
+}
+
+#progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 0%;
+    height: 6px;
+    background: #ffffff;
+    z-index: 99999;
+    pointer-events: none;
+}
+/* ===== NAVEGACIÓN ENTRE OBRAS ===== */
+#nav-obras {
+    position: fixed;
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+#nav-obras.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.nav-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.35);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 200;
+    font-size: 11px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 4px;
+}
+
+.nav-btn:hover,
+.nav-btn.activo {
+    color: #fff;
+    transform: scale(1.2);
+}
+/* ===== PANTALLA DE CIERRE ===== */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&display=swap');
+
+#section-cierre {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: #000;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#cierre-contenido {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+#cierre-titulo {
+    #cierre-titulo    { transform: translateY(20px); }
+#cierre-subtitulo { transform: translateY(10px); }
+    font-family: 'Impact', sans-serif;
+    font-size: clamp(60px, 10vw, 140px);
+    letter-spacing: 12px;
+    color: #fff;
+    opacity: 0;
+}
+
+#cierre-subtitulo {
+    #cierre-titulo    { transform: translateY(20px); }
+#cierre-subtitulo { transform: translateY(10px); }
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 200;
+    font-size: clamp(12px, 1.5vw, 18px);
+    letter-spacing: 6px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    opacity: 0;
+}
+
+#cierre-linea {
+    width: 0px;
+    height: 1px;
+    background: rgba(255,255,255,0.2);
+}
+
+#cierre-credito {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(16px, 2vw, 28px);
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 2px;
+    opacity: 0;
+}

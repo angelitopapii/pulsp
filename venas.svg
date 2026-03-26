@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="888.89" height="366.25" viewBox="0 0 888.89 366.25">
+  <title>venas</title>
+  <g id="vena1">
+    <g id="vena1-2" data-name="vena1">
+      <path d="M813.41,1682.43c-24.79-5.85-35.14-33.27-61.88-40.13-20.69-5.33-43.85-1.25-63.63,6.35" transform="translate(-537.49 -1323.58)" fill="none" stroke="#a15941" stroke-linecap="round" stroke-miterlimit="10" stroke-width="3"/>
+    </g>
+  </g>
+  <g id="vena2">
+    <g id="vena2-2" data-name="vena2">
+      <path d="M644.71,1680.09c-39.65,19.6-86.29,4.07-80.19-44.71" transform="translate(-537.49 -1323.58)" fill="none" stroke="#a15941" stroke-linecap="round" stroke-miterlimit="10" stroke-width="3"/>
+    </g>
+  </g>
+  <g id="vena3">
+    <g id="vena3-2" data-name="vena3">
+      <path d="M539,1418.54c7.36-43.67,67.86-62.69,104.85-54.73" transform="translate(-537.49 -1323.58)" fill="none" stroke="#a15941" stroke-linecap="round" stroke-miterlimit="10" stroke-width="3"/>
+    </g>
+  </g>
+  <g id="vena4">
+    <g id="vena_4" data-name="vena 4">
+      <path d="M674.65,1332.93c-96.8,30.5,45.7,73.5,76,86.5" transform="translate(-537.49 -1323.58)" fill="none" stroke="#aa3313" stroke-linecap="round" stroke-miterlimit="10" stroke-width="3"/>
+    </g>
+  </g>
+  <g id="vena5">
+    <g id="vena5-2" data-name="vena5">
+      <path d="M767.93,1325.09c32-.5,55.6,16.3,84.5,26.4,40.8,14.1,84,15.8,126,6.4,58.6-13.2,180.5-46.3,215.1,32.4" transform="translate(-537.49 -1323.58)" fill="none" stroke="#aa3313" stroke-linecap="round" stroke-miterlimit="10" stroke-width="3"/>
+    </g>
+  </g>
+  <g id="vena6">
+    <g id="vena6-2" data-name="vena6">
+      <path d="M1349.4,1480.07c28.65-4.51,55.52,12.37,69.56,36.91" transform="translate(-537.49 -1323.58)" fill="none" stroke="#aa3313" stroke-linecap="round" stroke-miterlimit="10" stroke-width="3"/>
+    </g>
+  </g>
+  <g id="vena7">
+    <g id="vena7-2" data-name="vena7">
+      <path d="M1353.69,1546.74c1.9,2.7,22.9,31.6,52.8,29a46,46,0,0,0,18.4-5.7" transform="translate(-537.49 -1323.58)" fill="none" stroke="#aa3313" stroke-linecap="round" stroke-miterlimit="10" stroke-width="3"/>
+    </g>
+  </g>
+  <g id="vena8">
+    <g id="vena8-2" data-name="vena8">
+      <path d="M1351.35,1602.16a28.43,28.43,0,0,1,19.1-1.34,25.47,25.47,0,0,1,6,2.5,23.23,23.23,0,0,1,10.2,12.23,44.11,44.11,0,0,1,2.6,12.68c.6,13-5.1,23.22-9.1,28.84a24.45,24.45,0,0,1-5.9,5.8,67.53,67.53,0,0,1-11.6,6.52c-8,3.48-17.1,4.82-22.1,5.36" transform="translate(-537.49 -1323.58)" fill="none" stroke="#aa3313" stroke-linecap="round" stroke-miterlimit="10" stroke-width="3"/>
+    </g>
+  </g>
+</svg>
